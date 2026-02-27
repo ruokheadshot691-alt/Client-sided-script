@@ -1,0 +1,298 @@
+-- ALL-IN-ONE CONTROLLER (LocalScript di StarterPlayerScripts)
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Buat GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "GameController"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 400)
+frame.Position = UDim2.new(0, 10, 0.5, -200)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- Corner
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = frame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(100, 0, 200)
+title.Text = "🎮 Game Controller"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 10)
+titleCorner.Parent = title
+
+-- Helper buat tombol
+local function MakeButton(text, color, yPos, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.9, 0, 0, 40)
+    btn.Position = UDim2.new(0.05, 0, 0, yPos)
+    btn.BackgroundColor3 = color
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.Gotham
+    btn.Parent = frame
+    
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 8)
+    btnCorner.Parent = btn
+    
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- Tombol Skybox
+MakeButton("🌙 Night Sky", Color3.fromRGB(30, 30, 100), 55, function()
+    ChangeSkybox("6444884337")
+end)
+
+MakeButton("🌅 Sunset", Color3.fromRGB(200, 80, 20), 105, function()
+    ChangeSkybox("6444682948")
+end)
+
+MakeButton("🚀 Space", Color3.fromRGB(10, 10, 50), 155, function()
+    ChangeSkybox("6444900627")
+end)
+
+-- Tombol Musik
+MakeButton("🎵 Play Lofi", Color3.fromRGB(0, 120, 80), 210, function()
+    PlayMusic("1836876726")
+end)
+
+MakeButton("⏹️ Stop Musik", Color3.fromRGB(150, 0, 0), 260, function()
+    StopMusic()
+end)
+
+-- Tombol Particle
+MakeButton("✨ Magic Particles", Color3.fromRGB(100, 0, 150), 315, function()
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    if hrp then CreateParticles(hrp, "Magic") end
+end)
+
+MakeButton("🔥 Fire Effect", Color3.fromRGB(200, 60, 0), 365, function()
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    if hrp then CreateParticles(hrp, "Fire") end
+end)
+
+print("✅ Game Controller GUI berhasil dibuat!")
+
+-- SKYBOX CHANGER
+local Lighting = game:GetService("Lighting")
+
+local function ChangeSkybox(skyId)
+    -- Hapus skybox lama kalau ada
+    local oldSky = Lighting:FindFirstChildOfClass("Sky")
+    if oldSky then oldSky:Destroy() end
+    
+    local sky = Instance.new("Sky")
+    sky.SkyboxBk = "rbxassetid://" .. skyId  -- Belakang
+    sky.SkyboxDn = "rbxassetid://" .. skyId  -- Bawah
+    sky.SkyboxFt = "rbxassetid://" .. skyId  -- Depan
+    sky.SkyboxLf = "rbxassetid://" .. skyId  -- Kiri
+    sky.SkyboxRt = "rbxassetid://" .. skyId  -- Kanan
+    sky.SkyboxUp = "rbxassetid://" .. skyId  -- Atas
+    sky.Parent = Lighting
+    print("✅ Skybox berhasil diganti! ID: " .. skyId)
+end
+
+-- Contoh Skybox ID (bisa diganti)
+local SkyboxPresets = {
+    NightSky     = "6444884337",
+    Sunset       = "6444682948",
+    Space        = "6444900627",
+    Cloudy       = "6444745985",
+    Default      = "6359382069",
+}
+
+-- Cara pakai:
+ChangeSkybox(SkyboxPresets.NightSky)   -- Ganti ke night sky
+-- ChangeSkybox(SkyboxPresets.Space)   -- Ganti ke space
+-- ChangeSkybox("ID_KAMU_DISINI")
+
+-- MUSIC PLAYER
+local function PlayMusic(soundId, volume, looped)
+    volume = volume or 0.5
+    looped = looped ~= nil and looped or true
+    
+    -- Hapus musik lama
+    local oldSound = workspace:FindFirstChild("ESP_Music")
+    if oldSound then oldSound:Destroy() end
+    
+    local sound = Instance.new("Sound")
+    sound.Name = "ESP_Music"
+    sound.SoundId = "rbxassetid://" .. soundId
+    sound.Volume = volume
+    sound.Looped = looped
+    sound.RollOffMaxDistance = 10000  -- Jarak dengar jauh
+    sound.Parent = workspace
+    sound:Play()
+    
+    print("🎵 Memutar musik ID: " .. soundId)
+    return sound
+end
+
+local function StopMusic()
+    local sound = workspace:FindFirstChild("ESP_Music")
+    if sound then
+        sound:Stop()
+        sound:Destroy()
+        print("⏹️ Musik dihentikan.")
+    end
+end
+
+local function SetVolume(vol)
+    local sound = workspace:FindFirstChild("ESP_Music")
+    if sound then
+        sound.Volume = math.clamp(vol, 0, 1)
+        print("🔊 Volume: " .. (vol * 100) .. "%")
+    end
+end
+
+-- Contoh ID lagu Roblox
+local MusicList = {
+    Phonk      = "1843671375",
+    Lofi       = "1836876726",
+    Epic       = "1843624217",
+    Chill      = "142376088",
+}
+
+-- Cara pakai:
+PlayMusic(MusicList.Lofi)           -- Putar lofi
+-- PlayMusic("ID_LAGU_KAMU", 0.8)  -- Volume 80%
+-- StopMusic()                     -- Stop musik
+-- SetVolume(0.3)          
+
+-- PARTICLE SYSTEM
+local function CreateParticles(part, particleType)
+    -- Hapus particle lama di part itu
+    for _, v in pairs(part:GetChildren()) do
+        if v:IsA("ParticleEmitter") or v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Sparkles") then
+            v:Destroy()
+        end
+    end
+    
+    if particleType == "Fire" then
+        local fire = Instance.new("Fire")
+        fire.Heat = 10
+        fire.Size = 5
+        fire.Color = Color3.fromRGB(255, 100, 0)
+        fire.SecondaryColor = Color3.fromRGB(255, 200, 0)
+        fire.Parent = part
+        print("🔥 Fire particle dibuat!")
+        return fire
+        
+    elseif particleType == "Smoke" then
+        local smoke = Instance.new("Smoke")
+        smoke.Density = 0.5
+        smoke.Size = 3
+        smoke.RiseVelocity = 5
+        smoke.Color = Color3.fromRGB(150, 150, 150)
+        smoke.Parent = part
+        print("💨 Smoke particle dibuat!")
+        return smoke
+        
+    elseif particleType == "Sparkles" then
+        local sparkles = Instance.new("Sparkles")
+        sparkles.SparkleColor = Color3.fromRGB(255, 255, 0)
+        sparkles.Parent = part
+        print("✨ Sparkles particle dibuat!")
+        return sparkles
+        
+    elseif particleType == "Magic" then
+        -- Custom ParticleEmitter
+        local emitter = Instance.new("ParticleEmitter")
+        emitter.Texture = "rbxassetid://6101261905"  -- Star texture
+        emitter.Rate = 50
+        emitter.Lifetime = NumberRange.new(1, 3)
+        emitter.Speed = NumberRange.new(5, 15)
+        emitter.SpreadAngle = Vector2.new(180, 180)
+        emitter.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.5),
+            NumberSequenceKeypoint.new(0.5, 1),
+            NumberSequenceKeypoint.new(1, 0),
+        })
+        emitter.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 255)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 100, 255)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 0)),
+        })
+        emitter.LightEmission = 1
+        emitter.LightInfluence = 0
+        emitter.Parent = part
+        print("🪄 Magic particle dibuat!")
+        return emitter
+        
+    elseif particleType == "Rain" then
+        local emitter = Instance.new("ParticleEmitter")
+        emitter.Texture = "rbxassetid://6101261905"
+        emitter.Rate = 200
+        emitter.Lifetime = NumberRange.new(0.5, 1)
+        emitter.Speed = NumberRange.new(50, 80)
+        emitter.SpreadAngle = Vector2.new(5, 5)
+        emitter.Size = NumberSequence.new(0.1)
+        emitter.Color = ColorSequence.new(Color3.fromRGB(150, 200, 255))
+        emitter.Direction = Vector3.new(0, -1, 0)
+        emitter.Parent = part
+        print("🌧️ Rain particle dibuat!")
+        return emitter
+        
+    elseif particleType == "Explosion" then
+        local emitter = Instance.new("ParticleEmitter")
+        emitter.Rate = 0
+        emitter.Texture = "rbxassetid://6101261905"
+        emitter.Lifetime = NumberRange.new(0.3, 0.8)
+        emitter.Speed = NumberRange.new(20, 50)
+        emitter.SpreadAngle = Vector2.new(360, 360)
+        emitter.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 2),
+            NumberSequenceKeypoint.new(1, 0),
+        })
+        emitter.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 200, 0)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 50, 0)),
+        })
+        emitter.LightEmission = 1
+        emitter.Parent = part
+        -- Burst sekali
+        emitter:Emit(100)
+        print("💥 Explosion particle dibuat!")
+        return emitter
+    end
+end
+
+local function RemoveParticles(part)
+    for _, v in pairs(part:GetChildren()) do
+        if v:IsA("ParticleEmitter") or v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Sparkles") then
+            v:Destroy()
+        end
+    end
+    print("🗑️ Particle dihapus dari " .. part.Name)
+end
+
+-- Cara pakai (arahkan ke part yang diinginkan):
+local targetPart = workspace:FindFirstChild("Baseplate")  -- Ganti nama part
+if targetPart then
+    CreateParticles(targetPart, "Magic")      -- Magic effect
+    -- CreateParticles(targetPart, "Fire")    -- Api
+    -- CreateParticles(targetPart, "Smoke")   -- Asap
+    -- CreateParticles(targetPart, "Sparkles")-- Kilap
+    -- CreateParticles(targetPart, "Rain")    -- Hujan
+    -- CreateParticles(targetPart, "Explosion")-- Ledakan
+end

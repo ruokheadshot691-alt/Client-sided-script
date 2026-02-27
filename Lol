@@ -1,0 +1,160 @@
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- ✅ SKYBOX
+local oldSky = Lighting:FindFirstChildOfClass("Sky")
+if oldSky then oldSky:Destroy() end
+
+local sky = Instance.new("Sky")
+sky.SkyboxBk = "rbxassetid://986185520"
+sky.SkyboxDn = "rbxassetid://986185520"
+sky.SkyboxFt = "rbxassetid://986185520"
+sky.SkyboxLf = "rbxassetid://986185520"
+sky.SkyboxRt = "rbxassetid://986185520"
+sky.SkyboxUp = "rbxassetid://986185520"
+sky.Parent = Lighting
+print("✅ Skybox berhasil!")
+
+-- 🎵 MUSIK
+local oldSound = workspace:FindFirstChild("MyMusic")
+if oldSound then oldSound:Destroy() end
+
+local sound = Instance.new("Sound")
+sound.Name = "MyMusic"
+sound.SoundId = "rbxassetid://6277715"
+sound.Volume = 0.8
+sound.Looped = true
+sound.Parent = workspace
+sound:Play()
+
+-- ✨ PARTICLE
+local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+local emitter = Instance.new("ParticleEmitter")
+emitter.Texture = "rbxassetid://9125054220"
+emitter.Rate = 50
+emitter.Lifetime = NumberRange.new(1, 3)
+emitter.Speed = NumberRange.new(5, 15)
+emitter.SpreadAngle = Vector2.new(180, 180)
+emitter.Rotation = NumberRange.new(0, 360)
+emitter.RotSpeed = NumberRange.new(-45, 45)
+emitter.Size = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 1),
+    NumberSequenceKeypoint.new(0.5, 0.5),
+    NumberSequenceKeypoint.new(1, 0),
+})
+emitter.LightEmission = 0.5
+emitter.Parent = hrp
+
+-- 🎮 GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "GameController"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = PlayerGui
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 280, 0, 320)
+frame.Position = UDim2.new(0, 10, 0.5, -160)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = frame
+
+-- Title Bar
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundColor3 = Color3.fromRGB(80, 0, 180)
+title.Text = "🎮 Game Controller"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 12)
+titleCorner.Parent = title
+
+-- Helper Buat Tombol
+local function MakeButton(text, color, yPos, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.88, 0, 0, 42)
+    btn.Position = UDim2.new(0.06, 0, 0, yPos)
+    btn.BackgroundColor3 = color
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.Parent = frame
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 8)
+    btnCorner.Parent = btn
+
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- Status Label
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(0.88, 0, 0, 30)
+statusLabel.Position = UDim2.new(0.06, 0, 0, 55)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "🎵 Musik: Playing | ✨ Particle: ON"
+statusLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+statusLabel.TextScaled = true
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.Parent = frame
+
+-- Tombol Musik Play
+MakeButton("▶️ Play Musik", Color3.fromRGB(0, 140, 80), 95, function()
+    sound:Play()
+    statusLabel.Text = "🎵 Musik: Playing!"
+    statusLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+end)
+
+-- Tombol Musik Stop
+MakeButton("⏹️ Stop Musik", Color3.fromRGB(180, 0, 0), 147, function()
+    sound:Stop()
+    statusLabel.Text = "⏹️ Musik: Stopped"
+    statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+end)
+
+-- Tombol Volume Naik
+MakeButton("🔊 Volume +", Color3.fromRGB(0, 100, 180), 199, function()
+    sound.Volume = math.min(sound.Volume + 0.1, 1)
+    statusLabel.Text = "🔊 Volume: " .. math.floor(sound.Volume * 100) .. "%"
+    statusLabel.TextColor3 = Color3.fromRGB(150, 200, 255)
+end)
+
+-- Tombol Volume Turun
+MakeButton("🔉 Volume -", Color3.fromRGB(0, 70, 130), 251, function()
+    sound.Volume = math.max(sound.Volume - 0.1, 0)
+    statusLabel.Text = "🔉 Volume: " .. math.floor(sound.Volume * 100) .. "%"
+    statusLabel.TextColor3 = Color3.fromRGB(150, 200, 255)
+end)
+
+-- Tombol Particle ON
+MakeButton("✨ Particle ON", Color3.fromRGB(120, 0, 180), 303, function()
+    emitter.Enabled = true
+    statusLabel.Text = "✨ Particle: ON"
+    statusLabel.TextColor3 = Color3.fromRGB(200, 150, 255)
+end)
+
+-- Tombol Particle OFF
+MakeButton("❌ Particle OFF", Color3.fromRGB(80, 0, 100), 355, function()
+    emitter.Enabled = false
+    statusLabel.Text = "❌ Particle: OFF"
+    statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+end)
+
+-- Resize frame sesuai tombol
+frame.Size = UDim2.new(0, 280, 0, 410)
+
+print("✅ Semua fitur aktif! Skybox + Musik + Particle + GUI")
